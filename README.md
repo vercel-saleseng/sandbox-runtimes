@@ -16,8 +16,8 @@ Starter project for Vercel Ship "Building agents with the AI SDK". This coding a
 
 ## Environment Variables
 
-- `VERCEL_OIDC_TOKEN` - For AI Gateway and Sandbox (this will be automatically added when you run `vercel dev`)
-- `GITHUB_TOKEN` - GitHub personal access token
+-   `VERCEL_OIDC_TOKEN` - For AI Gateway and Sandbox (this will be automatically added when you run `vercel dev`)
+-   `GITHUB_TOKEN` - GitHub personal access token
 
 ### GitHub Personal Access Token
 
@@ -28,11 +28,23 @@ To create a GitHub Personal Access Token (PAT):
 3. Give it a descriptive name
 4. Set repository access to "All repositories"
 5. Add the following repository permissions:
-   - Issues: Read and write
-   - Pull requests: Read and write
+    - Issues: Read and write
+    - Pull requests: Read and write
 6. Click "Generate token"
 7. Copy the token immediately (you won't be able to see it again)
 8. Add it to your `.env.local` file as `GITHUB_TOKEN`
+
+## Contributing
+
+Contributions are welcome! To contribute to this project, please follow these steps:
+
+1. Fork the repository.
+2. Create a new branch for your feature or bug fix.
+3. Commit your changes with clear and descriptive messages.
+4. Push your branch to your fork.
+5. Open a pull request describing your changes.
+
+Please ensure your code follows the existing style and includes appropriate tests if applicable.
 
 ## Usage
 
@@ -47,5 +59,5 @@ curl -X POST https://your-deployment.vercel.app/api/agent \
 
 Parameters:
 
-- `prompt` - What you want the agent to do
-- `repoUrl` - GitHub repository URL
+-   `prompt` - What you want the agent to do
+-   `repoUrl` - GitHub repository URL
