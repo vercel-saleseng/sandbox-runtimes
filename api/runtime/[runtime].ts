@@ -2,7 +2,7 @@ import { main as runGo } from '../../utils/go.test';
 import { main as runPython } from '../../utils/python.test';
 import { main as runRuby } from '../../utils/ruby.test';
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
 	const url = new URL(request.url);
 	const segments = url.pathname.split('/').filter(Boolean);
 	const runtime = segments[segments.length - 1];
