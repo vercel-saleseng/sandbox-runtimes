@@ -3,10 +3,11 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: '.env.local' });
 
-export async function main() {
+export async function main(): Promise<{ output: string; runtime: string; version: string }> {
 	const repoUrl = 'https://github.com/vercel-saleseng/ship-25-nextjs-playground';
 	const sandbox = await createSandbox(repoUrl);
 	let result = '';
+	let versionOutput = '';
 	try {
 		// Verify Ruby is available; if not, try to install it via detected package manager.
 		async function ensureRuby() {
@@ -70,18 +71,35 @@ export async function main() {
 			);
 		}
 
-		// Define and run a simple Ruby function via -e
-		const rubyProgram = ['def greet(name)', '  "Hello, #{name}!"', 'end', 'puts greet("Sandbox")'].join('\n');
+		// Capture Ruby version
+		const versionCmd = await sandbox.runCommand('ruby', ['-v']);
+		versionOutput = (await versionCmd.output()).toString().trim();
+
+		// Define and run a Ruby Fibonacci program via -e
+		const rubyProgram = [
+			'def fib(n)',
+			'  seq = []',
+			'  a, b = 0, 1',
+			'  n.times do',
+			'    seq << a',
+			'    a, b = b, a + b',
+			'  end',
+			'  seq',
+			'end',
+			'',
+			'puts fib(15).join(", ")',
+		].join('\n');
 
 		const runCmd = await sandbox.runCommand('ruby', ['-e', rubyProgram]);
 		const output = await runCmd.output();
-		result = output.toString().trim();
-		console.log(`Ruby program output: ${result}`);
+		const programOutput = output.toString().trim();
+		result = programOutput;
+		console.log(`Ruby program output: ${versionOutput}\n${programOutput}`);
 	} catch (error) {
 		console.error('Failed to run Ruby in sandbox:', (error as Error).message);
 		throw error;
 	} finally {
 		await sandbox.stop();
 	}
-	return result;
+	return { output: result, runtime: 'ruby', version: versionOutput };
 }

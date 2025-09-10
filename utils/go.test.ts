@@ -3,10 +3,11 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: '.env.local' });
 
-export async function main() {
+export async function main(): Promise<{ output: string; runtime: string; version: string }> {
 	const repoUrl = 'https://github.com/vercel-saleseng/ship-25-nextjs-playground';
 	const sandbox = await createSandbox(repoUrl);
 	let result = '';
+	let versionOutput = '';
 	try {
 		// Verify Go is available; if not, try to install it via detected package manager.
 		async function ensureGo() {
@@ -71,18 +72,40 @@ export async function main() {
 			throw new Error('Go is not available in this sandbox runtime. Consider using a runtime that includes Go.');
 		}
 
-		// Define and run a simple Go function by writing a temp file and running it
+		// Capture Go version
+		const versionCmd = await sandbox.runCommand('go', ['version']);
+		versionOutput = (await versionCmd.output()).toString().trim();
+
+		// Define and run a Go Fibonacci program by writing a temp file and running it
 		const goProgram = [
 			'package main',
 			'',
 			'import "fmt"',
 			'',
-			'func greet(name string) string {',
-			'	return fmt.Sprintf("Hello, %s!", name)',
+			'func fib(n int) []int {',
+			'	if n <= 0 {',
+			'		return []int{}',
+			'	}',
+			'	seq := make([]int, n)',
+			'	seq[0] = 0',
+			'	if n > 1 {',
+			'		seq[1] = 1',
+			'	}',
+			'	for i := 2; i < n; i++ {',
+			'		seq[i] = seq[i-1] + seq[i-2]',
+			'	}',
+			'	return seq',
 			'}',
 			'',
 			'func main() {',
-			'	fmt.Println(greet("Sandbox"))',
+			'	seq := fib(15)',
+			'	for i, v := range seq {',
+			'		if i > 0 {',
+			'			fmt.Print(", ")',
+			'		}',
+			'		fmt.Print(v)',
+			'	}',
+			'	println()',
 			'}',
 		].join('\n');
 
@@ -91,13 +114,14 @@ export async function main() {
 
 		const runCmd = await sandbox.runCommand('go', ['run', goPath]);
 		const output = await runCmd.output();
-		result = output.toString().trim();
-		console.log(`Go program output: ${result}`);
+		const programOutput = output.toString().trim();
+		result = programOutput;
+		console.log(`Go program output: ${versionOutput}\n${programOutput}`);
 	} catch (error) {
 		console.error('Failed to run Go in sandbox:', (error as Error).message);
 		throw error;
 	} finally {
 		await sandbox.stop();
 	}
-	return result;
+	return { output: result, runtime: 'go', version: versionOutput };
 }

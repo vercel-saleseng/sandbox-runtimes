@@ -7,7 +7,7 @@ export async function POST(request: Request) {
 	const segments = url.pathname.split('/').filter(Boolean);
 	const runtime = segments[segments.length - 1];
 	try {
-		let result: string | undefined;
+		let result: { output: string; runtime: string; version: string } | undefined;
 		if (runtime === 'go') {
 			result = await runGo();
 		} else if (runtime === 'python') {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 				headers: { 'Content-Type': 'application/json' },
 			});
 		}
-		return new Response(JSON.stringify({ result }), {
+		return new Response(JSON.stringify(result), {
 			headers: { 'Content-Type': 'application/json' },
 		});
 	} catch (e: unknown) {

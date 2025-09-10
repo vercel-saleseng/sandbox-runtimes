@@ -2,7 +2,7 @@
 
 This project now exposes two APIs:
 
--   Runtime Execution API: `POST /api/agent/[runtime]` — runs simple programs in Go, Python, or Ruby inside a Sandbox and returns their output
+-   Runtime Execution API: `POST /api/runtime/[runtime]` — runs simple programs in Go, Python, or Ruby inside a Sandbox and returns their output
 -   (Legacy) Coding Agent API: `POST /api/agent` — asks the agent to make code changes in a repository and optionally open a PR
 
 ## Setup
@@ -64,11 +64,11 @@ Supported values for `runtime`:
 Examples:
 
 ```bash
-curl -X POST https://sandbox-runtimes.vercel.app/api/agent/go
+curl -X POST https://sandbox-runtimes.vercel.app/api/runtime/go
 
-curl -X POST https://sandbox-runtimes.vercel.app/api/agent/python
+curl -X POST https://sandbox-runtimes.vercel.app/api/runtime/python
 
-curl -X POST https://sandbox-runtimes.vercel.app/api/agent/ruby
+curl -X POST https://sandbox-runtimes.vercel.app/api/runtime/ruby
 ```
 
 Response shape:

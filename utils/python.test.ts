@@ -3,10 +3,11 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: '.env.local' });
 
-export async function main() {
+export async function main(): Promise<{ output: string; runtime: string; version: string }> {
 	const repoUrl = 'https://github.com/vercel-saleseng/ship-25-nextjs-playground';
 	const sandbox = await createSandbox(repoUrl);
 	let result = '';
+	let versionOutput = '';
 	try {
 		// Verify Python is available; if not, try to install it via detected package manager.
 		async function ensurePython() {
@@ -97,20 +98,33 @@ export async function main() {
 			pyBin = 'python';
 		}
 
-		// Define and run a simple Python function via -c
-		const pythonProgram = ['def greet(name):', '\treturn f"Hello, {name}!"', '', 'print(greet("Sandbox"))'].join(
-			'\n'
-		);
+		// Capture Python version
+		const versionCmd = await sandbox.runCommand(pyBin, ['-V']);
+		versionOutput = (await versionCmd.output()).toString().trim();
+
+		// Define and run a Python Fibonacci program via -c
+		const pythonProgram = [
+			'def fib(n):',
+			'\tseq = []',
+			'\ta, b = 0, 1',
+			'\tfor _ in range(n):',
+			'\t\tseq.append(a)',
+			'\t\ta, b = b, a + b',
+			'\treturn seq',
+			'',
+			'print(", ".join(map(str, fib(15))))',
+		].join('\n');
 
 		const runCmd = await sandbox.runCommand(pyBin, ['-c', pythonProgram]);
 		const output = await runCmd.output();
-		result = output.toString().trim();
-		console.log(`Python program output: ${result}`);
+		const programOutput = output.toString().trim();
+		result = programOutput;
+		console.log(`Python program output: ${versionOutput}\n${programOutput}`);
 	} catch (error) {
 		console.error('Failed to run Python in sandbox:', (error as Error).message);
 		throw error;
 	} finally {
 		await sandbox.stop();
 	}
-	return result;
+	return { output: result, runtime: 'python', version: versionOutput };
 }
