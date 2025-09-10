@@ -4,7 +4,10 @@
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"test": "tsx utils/test.ts"
+		"test": "tsx utils/test.ts",
+		"test:python": "tsx utils/python.test.ts",
+		"test:go": "tsx utils/go.test.ts",
+		"test:ruby": "tsx utils/ruby.test.ts"
 	},
 	"keywords": [],
 	"author": "",
