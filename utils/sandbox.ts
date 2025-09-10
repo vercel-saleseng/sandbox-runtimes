@@ -1,7 +1,7 @@
 // Sandbox uses your  OIDC token to authenticate
 
 import { Sandbox } from '@vercel/sandbox';
-import * as ms from 'ms';
+import ms from 'ms';
 
 export const createSandbox = async (repoUrl: string) => {
 	const sandbox = await Sandbox.create({

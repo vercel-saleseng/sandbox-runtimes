@@ -1,13 +1,22 @@
-# Running different runtimes in a Vercel Sandbox
+# Multi-Language Code Execution Agent with Vercel Sandbox
 
-This project now exposes two APIs:
+This project provides an intelligent coding agent that can generate, execute, and create pull requests with code in multiple programming languages using Vercel Sandbox for secure untrusted code execution.
 
--   Runtime Execution API: `POST /api/runtime/[runtime]` — runs simple programs in Go, Python, or Ruby inside a Sandbox and returns their output
--   (Legacy) Coding Agent API: `POST /api/agent` — asks the agent to make code changes in a repository and optionally open a PR
+## Features
+
+✨ **Multi-Language Support**: Generate and execute code in Python, Go, and Ruby  
+🤖 **AI-Powered**: Uses GPT-4 to understand user requests and generate appropriate code  
+🔒 **Secure Execution**: Runs untrusted code safely in isolated Vercel Sandboxes  
+📝 **Automatic Documentation**: Creates detailed output with code, results, and metadata  
+🔄 **GitHub Integration**: Automatically creates pull requests with execution results  
+⚡ **Modular Architecture**: Clean separation of runtime execution and agent logic
+
+## APIs
+
+-   **Runtime Execution API**: `GET /api/runtime/[runtime]` — runs a simple fibonacci program in Go, Python, or Ruby inside a Sandbox and returns their output
+-   **Coding Agent API**: `POST /api/agent` — intelligent agent that generates code based on prompts, executes it, and creates PRs with results
 
 ## Setup
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel-labs%2Fship-25-agents-workshop-starter&project-name=vercel-ship-25-coding-agent&repository-name=vercel-ship-25-coding-agent&demo-title=Ship%202025%20Agents%20Workshop%20Companion%20Site&demo-url=https%3A%2F%2Fship-25-agents-workshop.vercel.app%2Fdocs)
 
 1. Install the Vercel CLI: `npm i -g vercel`
 1. Deploy this repo with the button above.
@@ -19,8 +28,9 @@ This project now exposes two APIs:
 
 ## Environment Variables
 
--   `VERCEL_OIDC_TOKEN` - For AI Gateway and Sandbox (this will be automatically added when you run `vercel dev`)
--   `GITHUB_TOKEN` - GitHub personal access token
+-   `VERCEL_OIDC_TOKEN` - For AI Gateway and Sandbox (automatically added when you run `vercel env pull`)
+-   `GITHUB_TOKEN` - GitHub personal access token for creating pull requests
+-   `AI_GATEWAY_API_KEY` - AI Gateway API key in case you don't want to use `VERCEL_OIDC_TOKEN`
 
 ### GitHub Personal Access Token
 
@@ -64,36 +74,101 @@ Supported values for `runtime`:
 Examples:
 
 ```bash
-curl -X POST https://sandbox-runtimes.vercel.app/api/runtime/go
+curl -X get https://sandbox-runtimes.vercel.app/api/runtime/go
 
-curl -X POST https://sandbox-runtimes.vercel.app/api/runtime/python
+curl -X get https://sandbox-runtimes.vercel.app/api/runtime/python
 
-curl -X POST https://sandbox-runtimes.vercel.app/api/runtime/ruby
+curl -X get https://sandbox-runtimes.vercel.app/api/runtime/ruby
 ```
 
 Response shape:
 
--   Success: `{ "result": "...program output..." }`
+-   Success: `{ output: string, runtime: string, version: string}`
 -   Error: `{ "error": "message" }`
 
-### (Legacy) Coding Agent API
+### Coding Agent API
 
-Use this to ask the agent to make code changes in a repository and optionally open a PR.
+The coding agent intelligently generates and executes code based on natural language prompts, then creates pull requests with the results.
+
+#### How it works:
+
+1. **Language Detection**: Automatically detects the best programming language for your request
+2. **Code Generation**: Creates appropriate code or defaults to fibonacci sequence for non-coding requests
+3. **Secure Execution**: Runs code in isolated Vercel Sandbox with runtime auto-installation
+4. **Documentation**: Creates formatted output with code, execution results, and metadata
+5. **GitHub Integration**: Automatically creates PR with `output.txt` containing all results
+
+#### Example Usage:
 
 ```bash
-curl -X POST https://sandbox-runtimes.vercel.app/api/agent \
+curl -X POST https://your-app.vercel.app/api/agent \
   -H "Content-Type: application/json" \
   -d '{
-    "prompt": "Create an API route that logs the current ISO time",
-    "repoUrl": "https://github.com/vercel-saleseng/vercel-ship-25-coding-agent"
+    "prompt": "Write a Python function to calculate prime numbers up to 100"
   }'
 ```
 
-Body:
+```bash
+curl -X POST https://your-app.vercel.app/api/agent \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Create a Go program that sorts an array of integers"
+  }'
+```
 
--   `prompt` (string) — what you want the agent to do
--   `repoUrl` (string) — GitHub repository URL the agent should operate on
+```bash
+curl -X POST https://your-app.vercel.app/api/agent \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "Write Ruby code to parse JSON and extract specific fields"
+  }'
+```
 
-Response:
+#### Request Body:
 
--   `{ result: { response: string } }`
+-   `prompt` (string) — Natural language description of what code you want generated and executed
+
+#### Response:
+
+-   `{ result: { response: string } }` — Agent's response with details about execution and PR creation
+
+#### Output:
+
+The agent creates a pull request in the configured repository with an `output.txt` file containing:
+
+-   Description of what was generated
+-   Programming language and version used
+-   Complete source code that was executed
+-   Execution output/results
+-   Timestamp of generation
+
+## Development
+
+### Testing Individual Runtimes
+
+You can test each runtime individually using the provided npm scripts:
+
+```bash
+# Test Python runtime
+npm run test:python
+
+# Test Go runtime
+npm run test:go
+
+# Test Ruby runtime
+npm run test:ruby
+
+# Test all runtimes
+npm run test:all
+```
+
+### Architecture
+
+The project uses a modular architecture:
+
+-   `utils/agent.ts` - Main coding agent with AI-powered workflow
+-   `utils/runtime-shared.ts` - Shared runtime execution functions that accept sandbox instances
+-   `utils/runtime-*.ts` - Individual runtime modules for standalone testing
+-   `utils/sandbox.ts` - Vercel Sandbox utilities and GitHub integration
+-   `api/agent.ts` - HTTP API endpoint for the coding agent
+-   `api/runtime/[runtime].ts` - HTTP API endpoints for direct runtime execution

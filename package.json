@@ -7,7 +7,8 @@
 		"test": "tsx utils/test.ts",
 		"test:python": "tsx utils/python.test.ts",
 		"test:go": "tsx utils/go.test.ts",
-		"test:ruby": "tsx utils/ruby.test.ts"
+		"test:ruby": "tsx utils/ruby.test.ts",
+		"test:all": "npm run test:python && npm run test:go && npm run test:ruby"
 	},
 	"keywords": [],
 	"author": "",
