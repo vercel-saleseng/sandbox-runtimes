@@ -1,6 +1,9 @@
-# AI SDK 5 Coding Agent Starter Project
+# Running different runtimes in a Vercel Sandbox
 
-Starter project for Vercel Ship "Building agents with the AI SDK". This coding agent is built with AI SDK 5, Vercel AI Gateway, and Vercel Sandbox. It can read and modify GitHub repositories.
+This project now exposes two APIs:
+
+-   Runtime Execution API: `POST /api/agent/[runtime]` — runs simple programs in Go, Python, or Ruby inside a Sandbox and returns their output
+-   (Legacy) Coding Agent API: `POST /api/agent` — asks the agent to make code changes in a repository and optionally open a PR
 
 ## Setup
 
@@ -48,16 +51,49 @@ Please ensure your code follows the existing style and includes appropriate test
 
 ## Usage
 
+### Runtime Execution API
+
+Run a small program in an ephemeral Vercel Sandbox for a given runtime and return its stdout.
+
+Supported values for `runtime`:
+
+-   `go`
+-   `python`
+-   `ruby`
+
+Examples:
+
 ```bash
-curl -X POST https://your-deployment.vercel.app/api/agent \
+curl -X POST https://sandbox-runtimes.vercel.app/api/agent/go
+
+curl -X POST https://sandbox-runtimes.vercel.app/api/agent/python
+
+curl -X POST https://sandbox-runtimes.vercel.app/api/agent/ruby
+```
+
+Response shape:
+
+-   Success: `{ "result": "...program output..." }`
+-   Error: `{ "error": "message" }`
+
+### (Legacy) Coding Agent API
+
+Use this to ask the agent to make code changes in a repository and optionally open a PR.
+
+```bash
+curl -X POST https://sandbox-runtimes.vercel.app/api/agent \
   -H "Content-Type: application/json" \
   -d '{
-    "prompt": "update readme to say hey were so back",
-    "repoUrl": "https://github.com/nicoalbanese/ai-sdk-langgraph/"
+    "prompt": "Create an API route that logs the current ISO time",
+    "repoUrl": "https://github.com/vercel-saleseng/vercel-ship-25-coding-agent"
   }'
 ```
 
-Parameters:
+Body:
 
--   `prompt` - What you want the agent to do
--   `repoUrl` - GitHub repository URL
+-   `prompt` (string) — what you want the agent to do
+-   `repoUrl` (string) — GitHub repository URL the agent should operate on
+
+Response:
+
+-   `{ result: { response: string } }`
